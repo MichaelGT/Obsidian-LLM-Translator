@@ -41,7 +41,7 @@ export type HighlightColorId = "yellow" | "red" | "blue" | "green" | "purple";
 
 export type TranslationProviderId = "local-llm" | "cloud-api" | "google" | "bing";
 
-export type TranslationLanguage = "auto" | "en" | "de" | "fr" | "tr" | "ja" | "zh-Hans" | "fa" | "es" | "ko";
+export type TranslationLanguage = "auto" | "en" | "de" | "fr" | "tr" | "ja" | "zh-Hans" | "fa" | "es" | "ko" | "ru";
 
 export interface TranslationRequest {
 	text: string;

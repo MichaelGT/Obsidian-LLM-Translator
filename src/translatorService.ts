@@ -111,6 +111,7 @@ const LANGUAGE_NAMES: Record<TranslationLanguage, string> = {
 	fr: "French",
 	tr: "Turkish",
 	ja: "Japanese",
+	ru: "Russian",
 	"zh-Hans": "Simplified Chinese",
 	fa: "Persian (Farsi)",
 	es: "Spanish",
@@ -366,7 +367,7 @@ export class TranslatorService {
 					text: "Hello",
 					sourceLanguage: "en",
 					targetLanguage: "zh-Hans",
-					allowedSourceLanguages: ["en", "de", "fr", "tr", "ja", "zh-Hans", "fa", "es", "ko"],
+					allowedSourceLanguages: ["en", "de", "fr", "tr", "ja", "zh-Hans", "fa", "es", "ko", "ru"],
 				});
 				return { ok: true, message: t("error.connectionSuccess", { provider: getProviderLabel(provider), result: result.translatedText }) };
 			} catch (error) {

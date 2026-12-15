@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/platform-Obsidian%20Desktop-purple" alt="Platform">
   <img src="https://img.shields.io/github/v/release/KimFischer99/Obsidian-LLM-Translator" alt="Version">
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="License">
-  <img src="https://img.shields.io/badge/interface-6%20languages-green" alt="Interface languages">
+  <img src="https://img.shields.io/badge/interface-7%20languages-green" alt="Interface languages">
 </p>
 
 <p align="center">
@@ -50,12 +50,12 @@
 - Sidebar translation panel for manual input or the current selection
 - Copy / Retry / One-click language switch
 - Custom translation prompt for professional needs
-- Translate between English, German, French, Turkish, Japanese, Simplified Chinese, Persian (Farsi), Spanish, and Korean
+- Translate between English, German, French, Turkish, Japanese, Simplified Chinese, Persian (Farsi), Spanish, Korean, and Russian
 
 ### 🌐 Multi-language Interface
 
 - Automatically follows Obsidian system language
-- Supports Chinese, English, German, French, Turkish, and Japanese interface
+- Supports Chinese, English, German, French, Turkish, Japanese, and Russian interface
 
 ### ✏️ Native PDF Highlight Annotations
 

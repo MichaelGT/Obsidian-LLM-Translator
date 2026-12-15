@@ -4,9 +4,10 @@ import de from "./de.json";
 import fr from "./fr.json";
 import ja from "./ja.json";
 import tr from "./tr.json";
+import ru from "./ru.json";
 import { getLanguage } from "obsidian";
 
-const bundles: Record<string, typeof en> = { en, de, fr, ja, tr, zh };
+const bundles: Record<string, typeof en> = { en, de, fr, ja, tr, zh, ru };
 
 /**
  * Get a translated string by dot-separated key.
