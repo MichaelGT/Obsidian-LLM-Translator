@@ -16,6 +16,7 @@ import {
 	buildGoogleTtsUrl,
 	fetchGoogleTtsAudio,
 	getBingVoice,
+	guessTtsLanguage,
 	splitTextForTts,
 	toTtsLanguage,
 } from "../src/ttsService";
@@ -890,6 +891,18 @@ test("Bing SSML escapes XML text and selects the zh-CN voice for Simplified Chin
 		buildBingSsml(`Tom & <Jerry> "it's"`, "zh-Hans"),
 		'<speak version="1.0" xml:lang="zh-CN"><voice name="zh-CN-XiaoxiaoNeural">Tom &amp; &lt;Jerry&gt; &quot;it&apos;s&quot;</voice></speak>',
 	);
+});
+
+test("TTS language guessing recognizes scripts and uses the fallback for ambiguous text", () => {
+	assert.equal(guessTtsLanguage("こんにちは"), "ja");
+	assert.equal(guessTtsLanguage("안녕하세요"), "ko");
+	assert.equal(guessTtsLanguage("中文"), "zh-CN");
+	assert.equal(guessTtsLanguage("Привет"), "ru");
+	assert.equal(guessTtsLanguage("سلام"), "fa");
+	assert.equal(guessTtsLanguage("ışık"), "tr");
+	assert.equal(guessTtsLanguage("Größe"), "de");
+	assert.equal(guessTtsLanguage("Hello", "fr"), "fr");
+	assert.equal(guessTtsLanguage("Hello"), "en");
 });
 
 test("Google TTS uses expected URL parameters and requests audio bytes", async () => {

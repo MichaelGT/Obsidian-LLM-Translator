@@ -11,7 +11,7 @@ import { PdfContextMenuService } from "./pdfContextMenu";
 import { PdfOllamaTranslatorSettingTab } from "./settings";
 import { PDF_OLLAMA_TRANSLATOR_VIEW_TYPE, PdfOllamaTranslatorSidebarView } from "./sidebarView";
 import { TranslationPopup } from "./translationPopup";
-import { TtsService } from "./ttsService";
+import { guessTtsLanguage, TtsService } from "./ttsService";
 import { PdfHighlightService } from "./pdfHighlight/PdfHighlightService";
 import { TranslationCache, buildCacheKey, normalizeCacheText } from "./translationCache";
 import { t } from "./i18n";
@@ -922,23 +922,24 @@ export default class PdfOllamaTranslatorPlugin extends Plugin {
 	}
 
 	private isSpeechProviderEnabled(): boolean {
-		return this.settings.translationProvider === "google" || this.settings.translationProvider === "bing";
+		return true;
 	}
 
 	private async speakPopupText(kind: "source" | "translation"): Promise<void> {
 		const snapshot = this.popupNoteSnapshot;
 		const provider = this.settings.translationProvider;
-		if (!snapshot || (provider !== "google" && provider !== "bing")) {
+		if (!snapshot) {
 			return;
 		}
 		const text = kind === "source" ? snapshot.sourceText : snapshot.translatedText;
 		const language = kind === "translation"
 			? this.settings.targetLanguage
 			: this.settings.sourceLanguage === "auto"
-				? this.popupDetectedSourceLanguage ?? "en"
-				: this.settings.sourceLanguage;
+				? this.popupDetectedSourceLanguage ?? guessTtsLanguage(text)
+			: this.settings.sourceLanguage;
+		const ttsProvider = provider === "bing" ? "bing" : "google";
 		try {
-			await this.tts.speak(text, language, provider);
+			await this.tts.speak(text, language, ttsProvider);
 		} catch (error) {
 			this.debug("Speech playback failed.", error);
 			new Notice(t("notice.speechFailed"));

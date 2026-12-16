@@ -150,6 +150,31 @@ export function toTtsLanguage(language: string): string {
 	return normalized.split("-")[0].toLowerCase() || "en";
 }
 
+export function guessTtsLanguage(text: string, fallback = "en"): string {
+	if (/[\u3040-\u30ff\u31f0-\u31ff]/.test(text)) {
+		return "ja";
+	}
+	if (/[\u1100-\u11ff\uac00-\ud7af]/.test(text)) {
+		return "ko";
+	}
+	if (/[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/.test(text)) {
+		return "zh-CN";
+	}
+	if (/[\u0400-\u052f]/.test(text)) {
+		return "ru";
+	}
+	if (/[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff]/.test(text)) {
+		return "fa";
+	}
+	if (/[ğışİĞŞ]/.test(text)) {
+		return "tr";
+	}
+	if (/[äöüßÄÖÜẞ]/.test(text)) {
+		return "de";
+	}
+	return fallback.trim() || "en";
+}
+
 export function getBingVoice(language: string): string {
 	return BING_VOICES[toTtsLanguage(language).split("-")[0]] ?? BING_VOICES.en;
 }
