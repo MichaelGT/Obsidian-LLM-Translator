@@ -91,6 +91,8 @@
     "removeHighlight": "Удалить выделение выбранного текста в PDF",
     "retryTranslation": "Повторить перевод",
     "close": "Закрыть",
+    "speakSource": "Прослушать оригинал",
+    "speakTranslation": "Прослушать перевод",
     "sourceLanguage": "Исходный язык",
     "swapLanguage": "Поменять языки местами",
     "targetLanguage": "Целевой язык"
@@ -148,6 +150,7 @@
     "copied": "Скопировано.",
     "selectTextFirst": "Сначала выделите текст в текущем документе.",
     "enterTextFirst": "Сначала введите текст для перевода.",
+    "speechFailed": "Не удалось воспроизвести аудио.",
     "cannotOpenSettings": "Не удалось открыть настройки Obsidian.",
     "cannotOpenSidebar": "Не удалось открыть панель перевода.",
     "noSelectionToRetry": "Нет выделенного текста для повторного перевода.",

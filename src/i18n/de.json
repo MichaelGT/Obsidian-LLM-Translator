@@ -91,6 +91,8 @@
     "removeHighlight": "Ausgewählte PDF-Markierung entfernen",
     "retryTranslation": "Übersetzung erneut versuchen",
     "close": "Schließen",
+    "speakSource": "Original anhören",
+    "speakTranslation": "Übersetzung anhören",
     "sourceLanguage": "Quellsprache",
     "swapLanguage": "Sprachen tauschen",
     "targetLanguage": "Zielsprache"
@@ -144,6 +146,7 @@
     "copied": "Kopiert.",
     "selectTextFirst": "Bitte wählen Sie zuerst Text im aktuellen Dokument aus.",
     "enterTextFirst": "Bitte geben Sie zuerst Text zum Übersetzen ein.",
+    "speechFailed": "Audio konnte nicht wiedergegeben werden.",
     "cannotOpenSettings": "Obsidian-Einstellungen können nicht geöffnet werden.",
     "cannotOpenSidebar": "Übersetzungsseitenleiste kann nicht geöffnet werden.",
     "noSelectionToRetry": "Keine Auswahl zum erneuten Übersetzen vorhanden.",

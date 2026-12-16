@@ -54,6 +54,7 @@ export interface TranslationRequest {
 export interface TranslationResult {
 	sourceText: string;
 	translatedText: string;
+	detectedSourceLanguage?: string;
 	model: string;
 	elapsedMs: number;
 }

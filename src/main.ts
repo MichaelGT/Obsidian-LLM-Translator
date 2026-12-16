@@ -11,6 +11,7 @@ import { PdfContextMenuService } from "./pdfContextMenu";
 import { PdfOllamaTranslatorSettingTab } from "./settings";
 import { PDF_OLLAMA_TRANSLATOR_VIEW_TYPE, PdfOllamaTranslatorSidebarView } from "./sidebarView";
 import { TranslationPopup } from "./translationPopup";
+import { TtsService } from "./ttsService";
 import { PdfHighlightService } from "./pdfHighlight/PdfHighlightService";
 import { TranslationCache, buildCacheKey, normalizeCacheText } from "./translationCache";
 import { t } from "./i18n";
@@ -76,6 +77,7 @@ export default class PdfOllamaTranslatorPlugin extends Plugin {
 	private contextMenuService: PdfContextMenuService;
 	private highlightService: PdfHighlightService;
 	private popup: TranslationPopup;
+	private tts = new TtsService();
 	private cache: TranslationCache | undefined;
 	private selectionTimer: number | undefined;
 	private activeRequest: AbortController | undefined;
@@ -84,6 +86,7 @@ export default class PdfOllamaTranslatorPlugin extends Plugin {
 	private lastSelectionKey = "";
 	private sidebarNoteSource: Pick<TranslationNoteSnapshot, "file" | "pageHint" | "selection"> = {};
 	private popupNoteSnapshot: TranslationNoteSnapshot | undefined;
+	private popupDetectedSourceLanguage: string | undefined;
 	private noteWriteInFlight = false;
 	private isPointerSelecting = false;
 	private selectionDocumentCleanups = new Map<Document, () => void>();
@@ -120,6 +123,7 @@ export default class PdfOllamaTranslatorPlugin extends Plugin {
 		this.popup = new TranslationPopup({
 			showCopyButton: this.settings.showCopyButton,
 			showRetryButton: this.settings.showRetryButton,
+			showSpeechButtons: this.isSpeechProviderEnabled(),
 			defaultHighlightColor: this.settings.defaultHighlightColor,
 			fontSize: this.settings.fontSize,
 			lineHeight: this.settings.lineHeight,
@@ -133,6 +137,7 @@ export default class PdfOllamaTranslatorPlugin extends Plugin {
 			onResize: (width, height) => void this.updateSettings({ popupWidth: width, popupHeight: height }),
 			onTranslate: () => void this.retryLastSelection(),
 			onRetry: () => void this.retryLastSelection(),
+			onSpeak: (kind) => void this.speakPopupText(kind),
 			onHighlight: () => void this.highlightActiveSelection(),
 			onRemoveHighlight: () => void this.removeActiveSelectionHighlight(),
 			onAddNote: () => void this.addPopupTranslationToNote(),
@@ -172,6 +177,7 @@ export default class PdfOllamaTranslatorPlugin extends Plugin {
 
 	onunload(): void {
 		this.cancelActiveRequest();
+		this.tts?.stop();
 		window.clearTimeout(this.selectionTimer);
 		void this.cache?.flush().catch(() => undefined);
 		this.contextMenuService?.destroy();
@@ -193,7 +199,10 @@ export default class PdfOllamaTranslatorPlugin extends Plugin {
 		this.settings = { ...this.settings, ...partial };
 		await this.saveSettings();
 		this.syncPopupOptions();
-		if (!this.settings.enablePopup) this.popup.hide();
+		if (!this.settings.enablePopup) {
+			this.tts?.stop();
+			this.popup.hide();
+		}
 		this.refreshSidebarViews();
 	}
 
@@ -482,6 +491,7 @@ export default class PdfOllamaTranslatorPlugin extends Plugin {
 	}
 
 	private async activateSidebarView(): Promise<void> {
+		this.tts?.stop();
 		this.popup.hide();
 
 		// Detach existing leaves to force right-side creation.
@@ -738,6 +748,7 @@ export default class PdfOllamaTranslatorPlugin extends Plugin {
 				this.lastSelectionKey = selectionKey;
 				this.cancelActiveRequest();
 				if (!shouldShowPopup) {
+					this.tts?.stop();
 					this.popup.hide();
 				}
 				this.presentSuccess(
@@ -764,6 +775,7 @@ export default class PdfOllamaTranslatorPlugin extends Plugin {
 		if (shouldShowPopup) {
 			this.popup.showLoading(selection.rect, selection.document);
 		} else {
+			this.tts?.stop();
 			this.popup.hide();
 		}
 		this.updateSidebarState({
@@ -825,7 +837,10 @@ export default class PdfOllamaTranslatorPlugin extends Plugin {
 		this.popupNoteSnapshot = undefined;
 		if (shouldShowPopup) {
 			this.popupNoteSnapshot = { sourceText: result.sourceText, translatedText: result.translatedText, file: selection.file, pageHint: selection.pageHint, selection };
+			this.popupDetectedSourceLanguage = result.detectedSourceLanguage;
 			this.popup.showResult(result, selection.rect, selection.document);
+		} else {
+			this.popupDetectedSourceLanguage = undefined;
 		}
 		this.updateSidebarState({ sourceText: result.sourceText, translatedText: result.translatedText, status: "success", message: "" });
 	}
@@ -857,6 +872,7 @@ export default class PdfOllamaTranslatorPlugin extends Plugin {
 
 	private hidePopup(): void {
 		this.cancelActiveRequest();
+		this.tts?.stop();
 		this.popup.hide();
 		this.lastSelectionKey = "";
 		if (this.sidebarState.status === "loading") {
@@ -878,9 +894,12 @@ export default class PdfOllamaTranslatorPlugin extends Plugin {
 	}
 
 	private syncPopupOptions(): void {
+		const showSpeechButtons = this.isSpeechProviderEnabled();
+		if (!showSpeechButtons) this.tts?.stop();
 		this.popup.updateOptions({
 			showCopyButton: this.settings.showCopyButton,
 			showRetryButton: this.settings.showRetryButton,
+			showSpeechButtons,
 			defaultHighlightColor: this.settings.defaultHighlightColor,
 			fontSize: this.settings.fontSize,
 			lineHeight: this.settings.lineHeight,
@@ -894,11 +913,36 @@ export default class PdfOllamaTranslatorPlugin extends Plugin {
 			onResize: (width, height) => void this.updateSettings({ popupWidth: width, popupHeight: height }),
 			onTranslate: () => void this.retryLastSelection(),
 			onRetry: () => void this.retryLastSelection(),
+			onSpeak: (kind) => void this.speakPopupText(kind),
 			onHighlight: () => void this.highlightActiveSelection(),
 			onRemoveHighlight: () => void this.removeActiveSelectionHighlight(),
 			onAddNote: () => void this.addPopupTranslationToNote(),
 			onClose: () => this.hidePopup(),
 		});
+	}
+
+	private isSpeechProviderEnabled(): boolean {
+		return this.settings.translationProvider === "google" || this.settings.translationProvider === "bing";
+	}
+
+	private async speakPopupText(kind: "source" | "translation"): Promise<void> {
+		const snapshot = this.popupNoteSnapshot;
+		const provider = this.settings.translationProvider;
+		if (!snapshot || (provider !== "google" && provider !== "bing")) {
+			return;
+		}
+		const text = kind === "source" ? snapshot.sourceText : snapshot.translatedText;
+		const language = kind === "translation"
+			? this.settings.targetLanguage
+			: this.settings.sourceLanguage === "auto"
+				? this.popupDetectedSourceLanguage ?? "en"
+				: this.settings.sourceLanguage;
+		try {
+			await this.tts.speak(text, language, provider);
+		} catch (error) {
+			this.debug("Speech playback failed.", error);
+			new Notice(t("notice.speechFailed"));
+		}
 	}
 
 	private updateSidebarState(nextState: SidebarTranslationState): void {

@@ -8,6 +8,7 @@ type PopupState = "loading" | "success" | "error";
 interface PopupOptions {
 	showCopyButton: boolean;
 	showRetryButton: boolean;
+	showSpeechButtons: boolean;
 	defaultHighlightColor: HighlightColorId;
 	fontSize: number;
 	lineHeight: number;
@@ -23,6 +24,7 @@ interface PopupOptions {
 	onResize: (width: number, height: number) => void;
 	onTranslate: () => void;
 	onRetry: () => void;
+	onSpeak: (kind: "source" | "translation") => void;
 	onHighlight: () => void;
 	onRemoveHighlight: () => void;
 	onAddNote: () => void;
@@ -62,6 +64,7 @@ export class TranslationPopup {
 	private actionsEl: HTMLElement;
 	private resultEl: HTMLElement;
 	private lastResult = "";
+	private lastSource = "";
 	private lastRect: DOMRect | null = null;
 	private options: PopupOptions;
 	private resizeObserver: ResizeObserver | null = null;
@@ -99,12 +102,14 @@ export class TranslationPopup {
 
 	showLoading(rect: DOMRect, document: Document = activeDocument): void {
 		this.lastResult = "";
+		this.lastSource = "";
 		this.render("loading", t("popup.translating"));
 		this.showAt(rect, document);
 	}
 
 	showResult(result: TranslationResult, rect: DOMRect, document: Document = activeDocument): void {
 		this.lastResult = result.translatedText;
+		this.lastSource = result.sourceText;
 		this.render("success", result.translatedText);
 		this.showAt(rect, document);
 		this.fitToContent();
@@ -112,6 +117,7 @@ export class TranslationPopup {
 
 	showError(message: string, rect: DOMRect, document: Document = activeDocument): void {
 		this.lastResult = "";
+		this.lastSource = "";
 		this.render("error", message);
 		this.showAt(rect, document);
 	}
@@ -124,6 +130,7 @@ export class TranslationPopup {
 
 	showManualActions(rect: DOMRect, document: Document = activeDocument): void {
 		this.lastResult = "";
+		this.lastSource = "";
 		this.setManualActionsOnly(true);
 		this.showAt(rect, document);
 	}
@@ -177,6 +184,12 @@ export class TranslationPopup {
 			copyButton.onClickEvent(async () => {
 				await navigator.clipboard.writeText(this.lastResult);
 			});
+		}
+		if (this.options.showSpeechButtons && this.lastResult && this.lastSource) {
+			const sourceButton = this.createIconButton("volume-2", t("popup.speakSource"));
+			sourceButton.onClickEvent(() => this.options.onSpeak("source"));
+			const translationButton = this.createIconButton("audio-lines", t("popup.speakTranslation"));
+			translationButton.onClickEvent(() => this.options.onSpeak("translation"));
 		}
 		if (this.lastResult) {
 			const noteButton = this.createIconButton("file-plus", t("popup.addToNote"));

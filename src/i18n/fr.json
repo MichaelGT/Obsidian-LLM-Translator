@@ -91,6 +91,8 @@
     "removeHighlight": "Supprimer le surlignage PDF sélectionné",
     "retryTranslation": "Réessayer la traduction",
     "close": "Fermer",
+    "speakSource": "Écouter l’original",
+    "speakTranslation": "Écouter la traduction",
     "sourceLanguage": "Langue source",
     "swapLanguage": "Inverser les langues",
     "targetLanguage": "Langue cible"
@@ -144,7 +146,8 @@
     "copied": "Copié.",
     "selectTextFirst": "Sélectionnez d'abord du texte dans le document actuel.",
     "enterTextFirst": "Saisissez d'abord du texte à traduire.",
-    "cannotOpenSettings": "Impossible d'ouvrir les paramètres d'Obsidian.",
+    "speechFailed": "Impossible de lire l’audio.",
+    "cannotOpenSettings": "Impossible d’ouvrir les paramètres d’Obsidian.",
     "cannotOpenSidebar": "Impossible d'ouvrir le panneau de traduction.",
     "noSelectionToRetry": "Aucune sélection à retraduire.",
     "selectionExceedsLimit": "Le texte dépasse ${count} caractères.",

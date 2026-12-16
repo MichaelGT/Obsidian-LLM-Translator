@@ -91,6 +91,8 @@
     "removeHighlight": "選択した PDF ハイライトを削除",
     "retryTranslation": "翻訳を再試行",
     "close": "閉じる",
+    "speakSource": "原文を読み上げる",
+    "speakTranslation": "翻訳を読み上げる",
     "sourceLanguage": "原文の言語",
     "swapLanguage": "言語を入れ替え",
     "targetLanguage": "翻訳先の言語"
@@ -144,6 +146,7 @@
     "copied": "コピーしました。",
     "selectTextFirst": "現在の文書で先にテキストを選択してください。",
     "enterTextFirst": "先に翻訳するテキストを入力してください。",
+    "speechFailed": "音声を再生できませんでした。",
     "cannotOpenSettings": "Obsidian の設定を開けません。",
     "cannotOpenSidebar": "翻訳サイドバーを開けません。",
     "noSelectionToRetry": "再翻訳する選択範囲がありません。",

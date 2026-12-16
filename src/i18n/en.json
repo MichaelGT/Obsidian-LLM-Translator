@@ -91,6 +91,8 @@
     "removeHighlight": "Remove selected PDF highlight",
     "retryTranslation": "Retry translation",
     "close": "Close",
+    "speakSource": "Listen to original",
+    "speakTranslation": "Listen to translation",
     "sourceLanguage": "Source language",
     "swapLanguage": "Swap languages",
     "targetLanguage": "Target language"
@@ -148,6 +150,7 @@
     "copied": "Copied.",
     "selectTextFirst": "Please select text in the current document first.",
     "enterTextFirst": "Please enter text to translate first.",
+    "speechFailed": "Could not play speech audio.",
     "cannotOpenSettings": "Cannot open Obsidian settings.",
     "cannotOpenSidebar": "Cannot open translation sidebar.",
     "noSelectionToRetry": "No selection to retry.",

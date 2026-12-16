@@ -316,6 +316,9 @@ export class TranslatorService {
 		return {
 			sourceText: request.text,
 			translatedText,
+			...(request.sourceLanguage === "auto" && parseGoogleDetectedSourceLanguage(response.json)
+				? { detectedSourceLanguage: parseGoogleDetectedSourceLanguage(response.json) }
+				: {}),
 			model: "Google",
 			elapsedMs: Math.round(performance.now() - startedAt),
 		};
@@ -354,6 +357,9 @@ export class TranslatorService {
 		return {
 			sourceText: request.text,
 			translatedText,
+			...(request.sourceLanguage === "auto" && parseBingDetectedSourceLanguage(response.json)
+				? { detectedSourceLanguage: parseBingDetectedSourceLanguage(response.json) }
+				: {}),
 			model: "Bing",
 			elapsedMs: Math.round(performance.now() - startedAt),
 		};
@@ -770,6 +776,14 @@ function parseGoogleResponse(data: unknown): string {
 		.trim();
 }
 
+function parseGoogleDetectedSourceLanguage(data: unknown): string | undefined {
+	if (!Array.isArray(data) || typeof data[2] !== "string") {
+		return undefined;
+	}
+	const language = data[2].trim();
+	return language || undefined;
+}
+
 function parseBingResponse(data: unknown): string {
 	if (!Array.isArray(data)) {
 		return "";
@@ -783,4 +797,13 @@ function parseBingResponse(data: unknown): string {
 		.filter((value): value is string => Boolean(value))
 		.join("\n")
 		.trim();
+}
+
+function parseBingDetectedSourceLanguage(data: unknown): string | undefined {
+	if (!Array.isArray(data)) {
+		return undefined;
+	}
+	const firstItem = data[0] as { detectedLanguage?: { language?: unknown } } | undefined;
+	const language = firstItem?.detectedLanguage?.language;
+	return typeof language === "string" && language.trim() ? language.trim() : undefined;
 }

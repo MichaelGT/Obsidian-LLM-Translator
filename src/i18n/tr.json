@@ -91,6 +91,8 @@
     "removeHighlight": "Seçili PDF vurgusunu kaldır",
     "retryTranslation": "Çeviriyi yeniden dene",
     "close": "Kapat",
+    "speakSource": "Orijinali dinle",
+    "speakTranslation": "Çeviriyi dinle",
     "sourceLanguage": "Kaynak dil",
     "swapLanguage": "Dilleri değiştir",
     "targetLanguage": "Hedef dil"
@@ -144,6 +146,7 @@
     "copied": "Kopyalandı.",
     "selectTextFirst": "Önce geçerli belgede bir metin seçin.",
     "enterTextFirst": "Önce çevrilecek metni girin.",
+    "speechFailed": "Ses oynatılamadı.",
     "cannotOpenSettings": "Obsidian ayarları açılamadı.",
     "cannotOpenSidebar": "Çeviri kenar çubuğu açılamadı.",
     "noSelectionToRetry": "Yeniden çevrilecek bir seçim yok.",

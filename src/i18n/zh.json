@@ -91,6 +91,8 @@
     "removeHighlight": "移除选中的 PDF 高亮",
     "retryTranslation": "重新翻译",
     "close": "关闭",
+    "speakSource": "朗读原文",
+    "speakTranslation": "朗读译文",
     "sourceLanguage": "源语言",
     "swapLanguage": "交换语言",
     "targetLanguage": "目标语言"
@@ -148,6 +150,7 @@
     "copied": "已复制。",
     "selectTextFirst": "请先在当前文档中选中文本。",
     "enterTextFirst": "请先输入要翻译的文本。",
+    "speechFailed": "无法播放语音。",
     "cannotOpenSettings": "无法打开 Obsidian 设置页。",
     "cannotOpenSidebar": "无法打开翻译侧边栏。",
     "noSelectionToRetry": "没有可重新翻译的选区。",

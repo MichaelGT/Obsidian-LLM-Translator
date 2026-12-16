@@ -11,6 +11,14 @@ import type { LocatedPdfHighlight, PdfHighlightQuad } from "../src/pdfHighlight/
 import { normalizeSelectionTextForPdf } from "../src/pdfHighlight/normalize";
 import { appendTranslationNote } from "../src/noteExport";
 import { TranslationPopup } from "../src/translationPopup";
+import {
+	buildBingSsml,
+	buildGoogleTtsUrl,
+	fetchGoogleTtsAudio,
+	getBingVoice,
+	splitTextForTts,
+	toTtsLanguage,
+} from "../src/ttsService";
 import PdfOllamaTranslatorPlugin from "../src/main";
 import {
 	cleanModelOutput,
@@ -311,6 +319,14 @@ test("Turkish uses its language code in translation requests and PDF normalizati
 	assert.equal(result.translatedText, "hello");
 	assert.equal(new URL(requestUrl).searchParams.get("sl"), "tr");
 	assert.equal(normalizeSelectionTextForPdf("İ-\nş"), "İş");
+});
+
+test("Google translation reports the detected source language for auto source", async () => {
+	__setRequestUrl(() => Promise.resolve({ status: 200, text: "", json: [[['hello']], null, "tr"] }));
+	const service = new TranslatorService(() => ({ ...SETTINGS, translationProvider: "google" }));
+	const result = await service.translate({ ...REQUEST, text: "Merhaba", sourceLanguage: "auto", targetLanguage: "en" });
+	assert.equal(result.translatedText, "hello");
+	assert.equal(result.detectedSourceLanguage, "tr");
 });
 
 test("partial multi-line highlights are repaired before toggling off", async () => {
@@ -858,4 +874,42 @@ test("manual translate pointerup and click trigger one deferred action", async (
 	assert.equal(calls, 0);
 	await nextTask();
 	assert.equal(calls, 1);
+});
+
+test("TTS splits long text without loss and keeps every segment within the limit", () => {
+	const text = `${"A line of text. ".repeat(35)}${"x".repeat(205)}`;
+	const chunks = splitTextForTts(text);
+	assert.ok(chunks.length > 1);
+	assert.ok(chunks.every((chunk) => chunk.length <= 200));
+	assert.equal(chunks.join(""), text);
+});
+
+test("Bing SSML escapes XML text and selects the zh-CN voice for Simplified Chinese", () => {
+	assert.equal(getBingVoice("zh-Hans"), "zh-CN-XiaoxiaoNeural");
+	assert.equal(
+		buildBingSsml(`Tom & <Jerry> "it's"`, "zh-Hans"),
+		'<speak version="1.0" xml:lang="zh-CN"><voice name="zh-CN-XiaoxiaoNeural">Tom &amp; &lt;Jerry&gt; &quot;it&apos;s&quot;</voice></speak>',
+	);
+});
+
+test("Google TTS uses expected URL parameters and requests audio bytes", async () => {
+	let requestedUrl = "";
+	let referer = "";
+	const audio = new Uint8Array([1, 2, 3]).buffer;
+	__setRequestUrl((params: { url: string; headers?: Record<string, string> }) => {
+		requestedUrl = params.url;
+		referer = params.headers?.Referer ?? "";
+		return Promise.resolve({ status: 200, arrayBuffer: audio });
+	});
+	const url = new URL(buildGoogleTtsUrl("Hello world", "zh-Hans"));
+	assert.equal(url.origin, "https://translate.google.com");
+	assert.equal(url.pathname, "/translate_tts");
+	assert.equal(url.searchParams.get("ie"), "UTF-8");
+	assert.equal(url.searchParams.get("client"), "tw-ob");
+	assert.equal(url.searchParams.get("tl"), "zh-CN");
+	assert.equal(url.searchParams.get("q"), "Hello world");
+	assert.equal(toTtsLanguage("zh-Hans"), "zh-CN");
+	assert.equal(await fetchGoogleTtsAudio("Hello world", "zh-Hans"), audio);
+	assert.ok(requestedUrl.includes("translate_tts"));
+	assert.equal(referer, "https://translate.google.com/");
 });
